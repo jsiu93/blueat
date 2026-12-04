@@ -1,0 +1,9 @@
+<!--
+  [INPUT]: Reicon 1.2.5 的 ChevronDown Outline 路径。
+  [OUTPUT]: 供 NSH Image 渲染的 18 pt 单色箭头。
+  [POS]: 端口选框的图标。控件从主题读取着色词元。
+  [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none">
+  <polyline points="20.3333 8.6666 12 17 3.6667 8.6666" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+</svg>

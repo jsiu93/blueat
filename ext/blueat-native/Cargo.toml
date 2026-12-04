@@ -1,0 +1,22 @@
+[package]
+name = "blueat-native"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+btleplug = "=0.13.5"
+futures = "0.3"
+nsh-core = "=0.7.2"
+serialport = { version = "4.10.1", default-features = false }
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
+uuid = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-core-bluetooth = { version = "0.3.2", default-features = false, features = ["CBManager"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["NSBundle", "NSString"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Devices_DeviceAndDriverInstallation", "Win32_Foundation", "Win32_System_Registry"] }

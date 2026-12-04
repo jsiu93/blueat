@@ -1,0 +1,5 @@
+.nsh/
+target/
+
+# 交接截图只作本地取证
+.handoff/*.png

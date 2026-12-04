@@ -51,4 +51,4 @@ nsh test App.tsx --attach < steps.js
 scripts/dev-macos.sh test App.tsx < steps.js
 ~~~
 
-配置会话接口和波特率复原证据见验收报告。 [Phase 2A 报告](.handoff/phase2a-report.md) · [上游问题记录](docs/upstream-notes.md)
+验收报告记录会话接口、波特率复原证据和 NSH 0.8.0 迁移结果。 [Phase 2A 报告](.handoff/phase2a-report.md) · [NSH 0.8.0 升级报告](.handoff/upgrade-nsh-080-report.md) · [上游问题记录](docs/upstream-notes.md)

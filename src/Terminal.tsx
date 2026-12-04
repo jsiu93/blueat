@@ -183,7 +183,7 @@ export function TerminalWorkspace(props: { session: TerminalSession }) {
       <If
         when={wide()}
         else={
-          <Scroll class="min-h-0 flex-1 pt-6" contentClass="gap-6 pb-2" testID="workspace-stacked">
+          <Scroll class="mt-4 min-h-0 flex-1" contentClass="gap-6 pt-2 pb-2" testID="workspace-stacked">
             <ConfigPanel session={props.session} form={form} />
             {logSection(true)}
           </Scroll>

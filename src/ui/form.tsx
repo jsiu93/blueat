@@ -47,7 +47,7 @@ export function FieldRow(props: {
 }) {
   return (
     <View class="flex-row items-start gap-3">
-      <View class="w-24 shrink-0 pt-2">
+      <View class={`w-24 shrink-0 ${props.hint ? "pt-0.5" : "pt-2"}`}>
         <Text class="text-sm font-medium text-foreground">{props.label}</Text>
         <If when={props.hint}>
           <Text class="text-xs text-muted-foreground">{props.hint}</Text>

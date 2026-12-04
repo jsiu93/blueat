@@ -19,18 +19,18 @@ export function WireLog(props: { entries: readonly LogEntry[]; empty: string; la
       testID={props.testID}
       each={props.entries}
       keyExtractor={(entry) => String(entry.id)}
-      estimatedItemSize={28}
+      estimatedItemSize={24}
       initialScrollAtEnd
       maintainVisibleContentPosition={{ autoscrollToBottomThreshold: 24 }}
       empty={<Text class="px-3 py-2 text-sm text-muted-foreground">{props.empty}</Text>}
     >
       {(entry) => (
-        <View class="min-h-7 flex-row items-baseline gap-2 px-3 py-1">
-          <Text class="w-26 shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{entry().time}</Text>
-          <Text class="w-5 shrink-0 font-mono text-sm font-medium text-muted-foreground">
+        <View class="min-h-6 flex-row items-baseline gap-2 px-3 py-0.5">
+          <Text class="w-24 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{entry().time}</Text>
+          <Text class="w-5 shrink-0 font-mono text-xs font-medium text-muted-foreground">
             {entry().direction}
           </Text>
-          <Text class="min-w-0 flex-1 font-mono text-sm text-foreground">{entry().bytes}</Text>
+          <Text class="min-w-0 flex-1 font-mono text-xs text-foreground">{entry().bytes}</Text>
         </View>
       )}
     </List>

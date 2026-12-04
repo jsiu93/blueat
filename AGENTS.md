@@ -1,6 +1,6 @@
 # BlueAT · BT578 V3 调试台
 
-NSH 0.7.2 + TSX + NSH Tailwind + Rust 1.97.0 + btleplug 0.13.5 + serialport 4.10.1
+NSH 0.8.0 + TSX + NSH Tailwind + Rust 1.97.0 + btleplug 0.13.5 + serialport 4.10.1
 
 ## 入口与目录
 

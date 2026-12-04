@@ -4,7 +4,7 @@ BlueAT 是水木行 BT578 V3 的桌面调试工具。通过 BLE 或串口发送 
 
 ## 启动
 
-需要 NSH 0.7.2 与 Rust 1.97.0。rustup 读取 `rust-toolchain.toml` 安装项目指定的工具链。macOS 构建需要 Xcode 命令行工具。
+需要 NSH 0.8.0 与 Rust 1.97.0。rustup 读取 `rust-toolchain.toml` 安装项目指定的工具链。macOS 构建需要 Xcode 命令行工具。
 
 在 macOS 开发时，从项目根目录运行以下命令。
 

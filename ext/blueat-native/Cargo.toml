@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 btleplug = "=0.13.5"
 futures = "0.3"
-nsh-core = "=0.7.2"
+nsh-core = "=0.8.0"
 serialport = { version = "4.10.1", default-features = false }
 tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 uuid = "1"

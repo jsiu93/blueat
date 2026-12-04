@@ -21,7 +21,12 @@ const scan = {
 };
 
 test("defaults to the named BT578 BLE device and shows both device groups", async () => {
-  const app = await open("./App.tsx", { platform: "macos", locale: "ja-JP", modules: scan });
+  const app = await open("./App.tsx", {
+    platform: "macos",
+    locale: "ja-JP",
+    localeSettings: { languages: ["ja-JP", "zh-Hans-CN"] },
+    modules: scan,
+  });
   await app.waitFor("text:BT578_BLE_TEST");
   await app.press("id:device-select");
   await app.waitFor("text:BLE");
@@ -50,6 +55,14 @@ test("prefers the system language until a saved language is present", async () =
     modules: scan,
   });
   await saved.waitFor("text:AT log");
+
+  const savedChinese = await open("./App.tsx", {
+    platform: "macos",
+    locale: "en-US",
+    storage: { "blueat.language": "zh-CN" },
+    modules: scan,
+  });
+  await savedChinese.waitFor("text:AT 日志");
 });
 
 test("requires an explicit Windows COM choice when no BLE device is available", async () => {

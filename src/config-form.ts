@@ -205,17 +205,21 @@ export function createConfigForm(session: TerminalSession) {
 
   const currentResults = computed<ApplyResultMap>(() => {
     const scoped = scopedResults();
-    return scoped.deviceId === currentDeviceId() ? scoped.results : {};
+    const id = currentDeviceId();
+    if (!scoped.deviceId) return {};
+    return id === null || scoped.deviceId === id ? scoped.results : {};
   });
 
-  // 切换设备时清理跨设备残留结果；快照更新时自动移除已与设备一致的待提交项。
+  // 切换到其他设备时清理上一台设备的残留结果；快照更新时自动移除已与设备一致的待提交项。
   effect(() => {
     const id = currentDeviceId();
     const snap = session.snapshot();
-    if (id !== lastDeviceId) {
+    if (id !== null && id !== lastDeviceId) {
       lastDeviceId = id;
       batch(() => {
-        if (scopedResults().deviceId !== id) scopedResults.set({ deviceId: id, results: {} });
+        if (scopedResults().deviceId !== null && scopedResults().deviceId !== id) {
+          scopedResults.set({ deviceId: id, results: {} });
+        }
         ownsFieldNotice.set(false);
         failedScrollTarget.set(null);
       });
@@ -316,7 +320,8 @@ export function createConfigForm(session: TerminalSession) {
     });
     try {
       const results = await session.applyConfig(changes);
-      if (token !== applyToken || currentDeviceId() !== id) return;
+      const activeId = currentDeviceId();
+      if (token !== applyToken || (activeId !== null && activeId !== id)) return;
       const nextMap: ApplyResultMap = {};
       const succeeded = new Set<ConfigField>();
       for (const entry of results) {

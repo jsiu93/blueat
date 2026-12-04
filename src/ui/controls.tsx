@@ -1,11 +1,11 @@
 /**
  * [INPUT]: NSH Base 的 Button、Input、RadioGroup 与 Radio，主题词元及共享动效。
- * [OUTPUT]: 桌面按钮、文本与指令输入框、滑块分段控件及共享控件几何。
+ * [OUTPUT]: 桌面按钮、文本与指令输入框、同心圆角滑块分段控件及共享控件几何。
  * [POS]: ui 的核心控件层。业务表单和顶栏只通过此层使用基础控件。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
-import { createAnimatedValue, effect, reduceMotion, signal, Text, token, View, type ViewRef } from "nsh";
+import { createAnimatedValue, effect, reduceMotion, signal, Text, token, View, type InputRef, type ViewRef } from "nsh";
 import { Button as BaseButton, Input as BaseInput, Radio, RadioGroup } from "nsh/base";
 import { motion, transition } from "./motion";
 
@@ -57,6 +57,7 @@ type TextFieldProps = {
   mono?: boolean;
   returnKeyType?: "done" | "send";
   accessibilityDescribedBy?: ViewRef | null;
+  inputRef?: (node: InputRef) => void;
   onChange: (value: string) => void;
   onSubmit?: (value: string) => void;
   testID?: string;
@@ -65,6 +66,7 @@ type TextFieldProps = {
 export function TextField(props: TextFieldProps) {
   return (
     <BaseInput
+      ref={props.inputRef}
       class={`${controlFrame} ${focusRing} min-w-0 flex-1 border bg-card py-1 text-sm text-foreground hover:bg-accent disabled:opacity-45`}
       classList={{
         "font-mono": props.mono !== false,
@@ -95,6 +97,7 @@ type CommandInputProps = {
   placeholder: string;
   value: string;
   invalid?: boolean;
+  inputRef?: (node: InputRef) => void;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
   testID?: string;
@@ -109,6 +112,7 @@ export function CommandInput(props: CommandInputProps) {
       invalid={props.invalid}
       mono
       returnKeyType="send"
+      inputRef={props.inputRef}
       onChange={props.onChange}
       onSubmit={props.onSubmit}
       testID={props.testID}
@@ -168,14 +172,14 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
       accessibilityLabel={props.label}
       accessibilityDescribedBy={props.accessibilityDescribedBy}
       testID={props.testID}
-      class="relative min-h-9 min-w-0 flex-1 flex-row items-stretch rounded-(--radius) bg-track p-1"
+      class="relative min-h-9 min-w-0 flex-1 flex-row items-stretch rounded-(--radius-panel) bg-track p-1"
       classList={{ "opacity-45": !!props.disabled }}
       onLayout={({ bounds }) => trackWidth.set(bounds.size.width)}
     >
       <If when={selectedIndex() >= 0 && segmentWidth() > 0}>
         <View
           accessibilityElementsHidden
-          class="absolute top-1 bottom-1 left-1 rounded-(--radius-inner) bg-card"
+          class="absolute top-1 bottom-1 left-1 rounded-(--radius) bg-card"
           style={{
             pointerEvents: "none",
             width: segmentWidth(),
@@ -189,7 +193,7 @@ export function SegmentedControl<T extends string>(props: SegmentedControlProps<
             checked={props.value === option().value}
             disabled={props.disabled}
             testID={option().testID}
-            class={`${focusRing} group min-w-0 flex-1 items-center justify-center rounded-(--radius-inner) px-2 py-1 hover:bg-accent/50 active:bg-accent-pressed/60 checked:hover:bg-transparent checked:active:bg-transparent`}
+            class={`${focusRing} group min-w-0 flex-1 items-center justify-center rounded-(--radius) px-2 py-1 hover:bg-accent/50 active:bg-accent-pressed/60 checked:hover:bg-transparent checked:active:bg-transparent`}
             style={transition()}
             onChange={({ checked }) => {
               if (checked && !props.disabled) props.onChange(option().value);

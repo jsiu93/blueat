@@ -1,11 +1,11 @@
 /**
  * [INPUT]: 终端会话、参数表单控制器、NSH 翻译字典与 ui 控件层。
- * [OUTPUT]: BT578 参数配置面板（探测、读取、波特率、校验位、名称、PIN、只读信息、应用与重启）。
- * [POS]: 主工作区左侧（窄窗口时位于上方）的参数配置视图。不直接调用 nsh/base。
+ * [OUTPUT]: BT578 参数配置面板（探测、读取、实体串口门控、校验位、名称、PIN、只读信息、应用与重启确认）。
+ * [POS]: 主工作区左侧（窄窗口时位于上方）的参数配置视图。承担重启确认弹窗、读屏关联与失败项滚动定位。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
-import { computed, Scroll, Text, View } from "nsh";
+import { computed, effect, reduceMotion, Scroll, Text, View, type ViewRef } from "nsh";
 import { t } from "nsh/i18n";
 import { BT578_COMMANDS, type BaudCode, type ParityCode } from "./protocol/bt578.commands";
 import { BAUD_CODES, PARITY_CODES, type ConfigForm, type FieldOutcome } from "./config-form";
@@ -25,18 +25,38 @@ function noteForOutcome(outcome: FieldOutcome | null): FieldNote | null {
       return { text: t(`validation.${outcome.error}`), tone: "error" };
     case "applied":
       return { text: t("configStatus.applied"), tone: "applied" };
+    case "appliedReadbackFailed":
+      return { text: t("fieldErrors.appliedReadbackFailed"), tone: "error" };
     case "unchanged":
       return { text: t("configStatus.unchanged"), tone: "muted" };
     case "notApplied":
       return { text: t("configStatus.notApplied"), tone: "muted" };
     case "reconnectFailed":
-      return { text: t("reconnectFailed"), tone: "error" };
+      return { text: t("fieldErrors.reconnectFailed"), tone: "error" };
+    case "errorReconnectFailed":
+      return { text: t("fieldErrors.errorReconnectFailed"), tone: "error" };
     case "error":
-      return { text: t(`errors.${outcome.error}`), tone: "error" };
+      return { text: t(`fieldErrors.${outcome.error}`), tone: "error" };
   }
 }
 
-export function ConfigPanel(props: { session: TerminalSession; form: ConfigForm; scrollable?: boolean }) {
+export function ConfigPanel(props: {
+  session: TerminalSession;
+  form: ConfigForm;
+  scrollable?: boolean;
+  onTest?: () => void;
+}) {
+  const rowRefs: Partial<Record<ConfigField, ViewRef>> = {};
+
+  // 应用部分失败后，将首个失败字段及其提示滚入可见区。
+  effect(() => {
+    const target = props.form.failedScrollTarget();
+    if (!target) return;
+    requestAnimationFrame(() => {
+      rowRefs[target]?.reveal({ vertical: "nearest", animated: !reduceMotion() });
+    });
+  });
+
   const baudItems = BAUD_CODES.map((code) => ({
     value: String(code),
     title: String(BT578_COMMANDS.BAUD.rates[code]),
@@ -49,6 +69,28 @@ export function ConfigPanel(props: { session: TerminalSession; form: ConfigForm;
   })));
 
   const note = (field: ConfigField) => noteForOutcome(props.form.fieldOutcome(field));
+
+  const addressView = computed<{ value: string | null; note: FieldNote | null }>(() => {
+    const state = props.form.addressState();
+    switch (state.kind) {
+      case "ok":
+        return { value: state.value, note: null };
+      case "handshake":
+        return { value: state.value, note: { text: t("addressFromHandshake"), tone: "muted" } };
+      case "readFailed": {
+        const reason = t(`fieldErrors.${state.error}`);
+        return {
+          value: state.cached,
+          note: {
+            text: state.cached ? t("addressReadFailedCached", { reason }) : reason,
+            tone: "error",
+          },
+        };
+      }
+      case "empty":
+        return { value: null, note: null };
+    }
+  });
 
   async function requestRestart() {
     if (!props.form.canOperate()) return;
@@ -65,73 +107,110 @@ export function ConfigPanel(props: { session: TerminalSession; form: ConfigForm;
   function renderFields() {
     return (
       <View class="gap-3">
-        <FieldRow label={t("fields.baud")} note={note("baud")} noteTestID="status-baud">
-          <SelectField
-            items={baudItems}
-            value={props.form.draft().baud === null ? null : String(props.form.draft().baud)}
-            label={t("fields.baud")}
-            placeholder={t("valueEmpty")}
-            disabled={!props.form.canEditField("baud")}
-            invalid={note("baud")?.tone === "error"}
-            mono
-            onChange={(value) => { if (value !== null) props.form.setBaud(Number(value) as BaudCode); }}
-            testID="baud-select"
-          />
+        <FieldRow
+          label={t("fields.baud")}
+          hint={props.form.uartLocked() ? t("fields.uartUseBle") : undefined}
+          note={note("baud")}
+          noteTestID="status-baud"
+          rowRef={(node) => { rowRefs.baud = node; }}
+        >
+          {(describedBy) => (
+            <SelectField
+              items={baudItems}
+              value={props.form.draft().baud === null ? null : String(props.form.draft().baud)}
+              label={t("fields.baud")}
+              placeholder={t("valueEmpty")}
+              disabled={!props.form.canEditField("baud")}
+              invalid={note("baud")?.tone === "error"}
+              mono
+              accessibilityDescribedBy={describedBy()}
+              onChange={(value) => { if (value !== null) props.form.setBaud(Number(value) as BaudCode); }}
+              testID="baud-select"
+            />
+          )}
         </FieldRow>
 
         <FieldRow
           label={t("fields.parity")}
-          hint={t("fields.parityRestartNote")}
+          hint={props.form.uartLocked() ? t("fields.uartUseBle") : t("fields.parityRestartNote")}
           note={note("parity")}
           noteTestID="status-parity"
+          rowRef={(node) => { rowRefs.parity = node; }}
         >
-          <SegmentedControl
-            options={parityOptions()}
-            value={props.form.draft().parity === null ? null : String(props.form.draft().parity)}
-            label={t("fields.parity")}
-            disabled={!props.form.canEditField("parity")}
-            onChange={(value) => props.form.setParity(Number(value) as ParityCode)}
-            testID="parity-control"
-          />
+          {(describedBy) => (
+            <SegmentedControl
+              options={parityOptions()}
+              value={props.form.draft().parity === null ? null : String(props.form.draft().parity)}
+              label={t("fields.parity")}
+              disabled={!props.form.canEditField("parity")}
+              accessibilityDescribedBy={describedBy()}
+              onChange={(value) => props.form.setParity(Number(value) as ParityCode)}
+              testID="parity-control"
+            />
+          )}
         </FieldRow>
 
-        <FieldRow label={t("fields.sppName")} note={note("name")} noteTestID="status-name">
-          <TextField
-            label={t("fields.sppName")}
-            placeholder={t("valueEmpty")}
-            value={props.form.draft().name}
-            disabled={!props.form.canEditField("name")}
-            invalid={note("name")?.tone === "error"}
-            mono
-            onChange={props.form.setName}
-            testID="input-spp-name"
-          />
+        <FieldRow
+          label={t("fields.sppName")}
+          note={note("name")}
+          noteTestID="status-name"
+          rowRef={(node) => { rowRefs.name = node; }}
+        >
+          {(describedBy) => (
+            <TextField
+              label={t("fields.sppName")}
+              placeholder={t("valueEmpty")}
+              value={props.form.draft().name}
+              disabled={!props.form.canEditField("name")}
+              invalid={note("name")?.tone === "error"}
+              mono
+              accessibilityDescribedBy={describedBy()}
+              onChange={props.form.setName}
+              testID="input-spp-name"
+            />
+          )}
         </FieldRow>
 
-        <FieldRow label={t("fields.bleName")} note={note("bleName")} noteTestID="status-bleName">
-          <TextField
-            label={t("fields.bleName")}
-            placeholder={t("valueEmpty")}
-            value={props.form.draft().bleName}
-            disabled={!props.form.canEditField("bleName")}
-            invalid={note("bleName")?.tone === "error"}
-            mono
-            onChange={props.form.setBleName}
-            testID="input-ble-name"
-          />
+        <FieldRow
+          label={t("fields.bleName")}
+          note={note("bleName")}
+          noteTestID="status-bleName"
+          rowRef={(node) => { rowRefs.bleName = node; }}
+        >
+          {(describedBy) => (
+            <TextField
+              label={t("fields.bleName")}
+              placeholder={t("valueEmpty")}
+              value={props.form.draft().bleName}
+              disabled={!props.form.canEditField("bleName")}
+              invalid={note("bleName")?.tone === "error"}
+              mono
+              accessibilityDescribedBy={describedBy()}
+              onChange={props.form.setBleName}
+              testID="input-ble-name"
+            />
+          )}
         </FieldRow>
 
-        <FieldRow label={t("fields.pin")} note={note("pin")} noteTestID="status-pin">
-          <TextField
-            label={t("fields.pin")}
-            placeholder={t("valueEmpty")}
-            value={props.form.draft().pin}
-            disabled={!props.form.canEditField("pin")}
-            invalid={note("pin")?.tone === "error"}
-            mono
-            onChange={props.form.setPin}
-            testID="input-pin"
-          />
+        <FieldRow
+          label={t("fields.pin")}
+          note={note("pin")}
+          noteTestID="status-pin"
+          rowRef={(node) => { rowRefs.pin = node; }}
+        >
+          {(describedBy) => (
+            <TextField
+              label={t("fields.pin")}
+              placeholder={t("valueEmpty")}
+              value={props.form.draft().pin}
+              disabled={!props.form.canEditField("pin")}
+              invalid={note("pin")?.tone === "error"}
+              mono
+              accessibilityDescribedBy={describedBy()}
+              onChange={props.form.setPin}
+              testID="input-pin"
+            />
+          )}
         </FieldRow>
 
         <View class="gap-2 pt-1">
@@ -139,14 +218,16 @@ export function ConfigPanel(props: { session: TerminalSession; form: ConfigForm;
             label={t("fields.frame")}
             value={t("fields.frameValue", { data: UART_FRAME.dataBits, stop: UART_FRAME.stopBits })}
             empty={t("valueEmpty")}
-            mono={false}
+            mono
             testID="readonly-frame"
           />
           <ReadonlyRow
             label={t("fields.address")}
-            value={props.form.address()}
+            value={addressView().value}
             empty={t("valueEmpty")}
             mono
+            note={addressView().note}
+            noteTestID="status-address"
             testID="readonly-address"
           />
         </View>
@@ -162,7 +243,10 @@ export function ConfigPanel(props: { session: TerminalSession; form: ConfigForm;
           <Button
             label={t("test")}
             disabled={!props.form.canOperate()}
-            onPress={() => { void props.session.test(); }}
+            onPress={() => {
+              props.onTest?.();
+              void props.session.test();
+            }}
             testID="test-at"
           />
           <Button

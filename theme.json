@@ -4,7 +4,6 @@
       "font-sans": "Geist, sans-serif",
       "font-mono": "Geist Mono, monospace",
       "radius": "0.5rem",
-      "radius-inner": "0.25rem",
       "radius-panel": "0.75rem",
       "radius-popover": "0.75rem"
     },

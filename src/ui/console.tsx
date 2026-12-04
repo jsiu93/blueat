@@ -1,39 +1,69 @@
 /**
- * [INPUT]: NSH List、动效词元及页面传入的日志、连接与意图显示状态。
- * [OUTPUT]: 可跟随末尾的日志视图、连接状态与地址、指令反馈及按意图显示的容器。
- * [POS]: ui 的诊断与状态表面。按时间、方向和原始报文排列日志。
+ * [INPUT]: NSH List、动效词元及页面传入的日志、视口模式、滚动回调与意图显示状态。
+ * [OUTPUT]: 整行对齐的日志视图（WireLog）、连接状态与地址、指令反馈及按意图显示的容器。
+ * [POS]: ui 的诊断与状态表面。外层固定内距与滚动视口分离，支持独立滚动和父视口单滚动两种模式。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
-import { createMotion, effect, List, Text, View, type JSX } from "nsh";
+import { createMotion, effect, List, signal, Text, View, type JSX, type ListRef, type ScrollEvent } from "nsh";
 import { reveal, transition } from "./motion";
 
 export type LogEntry = { id: number; time: string; direction: "TX" | "RX"; bytes: string };
+export const LOG_ROW_HEIGHT = 24;
+const PANEL_PADDING_Y = 8;
 
-export function WireLog(props: { entries: readonly LogEntry[]; empty: string; label: string; testID?: string }) {
+export function WireLog(props: {
+  entries: readonly LogEntry[];
+  empty: string;
+  label: string;
+  viewport?: "own" | "parent";
+  initialScrollAtEnd?: boolean;
+  listRef?: (node: ListRef) => void;
+  onScroll?: (event: ScrollEvent) => void;
+  testID?: string;
+}) {
+  const panelHeight = signal(0);
+  const usesParent = props.viewport === "parent";
+
+  // 独立滚动时按 24 pt 整行对齐内层视口，避免跟随末尾时首行顶部被裁切。
+  const alignedHeight = () => {
+    const inner = panelHeight() - PANEL_PADDING_Y * 2;
+    return inner >= LOG_ROW_HEIGHT ? Math.floor(inner / LOG_ROW_HEIGHT) * LOG_ROW_HEIGHT : undefined;
+  };
+
   return (
-    <List
-      class="min-h-0 flex-1 overflow-hidden rounded-(--radius-panel) bg-console"
-      contentClass="py-2"
-      accessibilityLabel={props.label}
-      testID={props.testID}
-      each={props.entries}
-      keyExtractor={(entry) => String(entry.id)}
-      estimatedItemSize={24}
-      initialScrollAtEnd
-      maintainVisibleContentPosition={{ autoscrollToBottomThreshold: 24 }}
-      empty={<Text class="px-3 py-2 text-sm text-muted-foreground">{props.empty}</Text>}
+    <View
+      class={usesParent
+        ? "overflow-hidden rounded-(--radius-panel) bg-console py-2"
+        : "min-h-0 flex-1 overflow-hidden rounded-(--radius-panel) bg-console py-2"}
+      onLayout={usesParent ? undefined : ({ bounds }) => panelHeight.set(bounds.size.height)}
     >
-      {(entry) => (
-        <View class="min-h-6 flex-row items-baseline gap-2 px-3 py-0.5">
-          <Text class="w-24 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{entry().time}</Text>
-          <Text class="w-5 shrink-0 font-mono text-xs font-medium text-muted-foreground">
-            {entry().direction}
-          </Text>
-          <Text class="min-w-0 flex-1 font-mono text-xs text-foreground">{entry().bytes}</Text>
-        </View>
-      )}
-    </List>
+      <List
+        ref={props.listRef}
+        viewport={props.viewport ?? "own"}
+        class={usesParent ? "min-h-12" : "min-h-0"}
+        style={usesParent ? undefined : (alignedHeight() ? { height: alignedHeight() } : { flex: 1 })}
+        accessibilityLabel={props.label}
+        testID={props.testID}
+        each={props.entries}
+        keyExtractor={(entry) => String(entry.id)}
+        estimatedItemSize={LOG_ROW_HEIGHT}
+        initialScrollAtEnd={usesParent ? false : (props.initialScrollAtEnd ?? true)}
+        maintainVisibleContentPosition={usesParent ? undefined : { autoscrollToBottomThreshold: LOG_ROW_HEIGHT }}
+        onScroll={props.onScroll}
+        empty={<Text class="px-3 py-2 text-sm text-muted-foreground">{props.empty}</Text>}
+      >
+        {(entry) => (
+          <View class="h-6 flex-row items-center gap-2 px-3">
+            <Text class="w-24 shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{entry().time}</Text>
+            <Text class="w-5 shrink-0 font-mono text-xs font-medium text-muted-foreground">
+              {entry().direction}
+            </Text>
+            <Text class="min-w-0 flex-1 font-mono text-xs text-foreground">{entry().bytes}</Text>
+          </View>
+        )}
+      </List>
+    </View>
   );
 }
 

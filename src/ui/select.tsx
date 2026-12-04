@@ -1,11 +1,11 @@
 /**
  * [INPUT]: NSH Base 的 Select、Reicon 箭头、应用主题和共享控件几何。
  * [OUTPUT]: 统一弹层表面的桌面选框（SelectField）和设备分组选框（DeviceSelect）。
- * [POS]: ui 的选框体系。设备选择与波特率档位共用同一触发器、弹层和动效。
+ * [POS]: ui 的选框体系。禁用时自动收起已展开弹层并阻断选项写入。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
-import { Image, reduceMotion, signal, Text, token, View, type ViewRef } from "nsh";
+import { effect, Image, reduceMotion, signal, Text, token, View, type ViewRef } from "nsh";
 import { Select, type SelectItem } from "nsh/base";
 import chevron from "../../assets/chevron-down.svg";
 import { controlFrame, focusRing } from "./controls";
@@ -28,10 +28,19 @@ type SelectFieldProps = {
 
 export function SelectField(props: SelectFieldProps) {
   const open = signal(false);
+
+  // 断连或进入重启禁用时，立即收起已展开的弹层。
+  effect(() => {
+    if (props.disabled && open()) open.set(false);
+  });
+
   const popupStart = () => reduceMotion() ? undefined : {
     opacity: 0,
     transform: [{ translateY: -motion.distance }, { scale: motion.popupScale }],
   };
+  const effectiveItems = () => props.disabled
+    ? props.items.map((item) => ({ ...item, disabled: true }))
+    : props.items;
   const shownText = () => {
     if (props.displayValue !== undefined) return props.displayValue;
     if (props.value === null) return props.placeholder;
@@ -42,17 +51,17 @@ export function SelectField(props: SelectFieldProps) {
   return (
     <View class="min-w-0 flex-1">
       <Select
-        items={props.items}
+        items={effectiveItems()}
         value={props.value}
-        open={open()}
+        open={props.disabled ? false : open()}
         disabled={props.disabled}
         placeholder={props.placeholder}
         accessibilityLabel={props.label}
         accessibilityDescribedBy={props.accessibilityDescribedBy}
         testID={props.testID}
         cover={false}
-        onChange={({ value }) => props.onChange(value)}
-        onOpenChange={({ open: next }) => open.set(next)}
+        onChange={({ value }) => { if (!props.disabled) props.onChange(value); }}
+        onOpenChange={({ open: next }) => open.set(props.disabled ? false : next)}
         popupClass="rounded-(--radius-popover) border border-input bg-popover p-1"
         popupStyle={{ ...transition(motion.popupEnter), transformOrigin: "top left" }}
         popupStartingStyle={popupStart()}
@@ -65,7 +74,7 @@ export function SelectField(props: SelectFieldProps) {
             classList={{
               "border-input": !props.invalid,
               "border-destructive": !!props.invalid,
-              "bg-accent-pressed": open(),
+              "bg-accent-pressed": open() && !props.disabled,
             }}
             accessibilityState={{ invalid: props.invalid }}
             style={transition()}

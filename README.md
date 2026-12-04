@@ -44,9 +44,10 @@ nsh build
 
 Linux 构建需要 D-Bus 的开发库与 `pkg-config`。运行 BLE 需要 BlueZ。
 
-带蓝牙权限的原生测试通过标准输入读取 NSH 测试步骤。将 `steps.js` 换成实际步骤文件。
+带蓝牙权限的原生测试通过标准输入读取 NSH 测试步骤。将 `steps.js` 换成实际步骤文件。用第一条命令驱动已打开的签名开发窗口，用第二条命令启动独立的签名测试窗口。
 
 ~~~sh
+nsh test App.tsx --attach < steps.js
 scripts/dev-macos.sh test App.tsx < steps.js
 ~~~
 

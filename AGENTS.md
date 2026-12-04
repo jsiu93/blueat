@@ -5,7 +5,7 @@ NSH 0.8.0 + TSX + NSH Tailwind + Rust 1.97.0 + btleplug 0.13.5 + serialport 4.10
 ## 入口与目录
 
 - `App.tsx` 挂载桌面窗口。`App.test.tsx` 验证界面入口。
-- [`src/`](src/AGENTS.md) 拥有指令事务、配置快照、复连和语言选择。
+- [`src/`](src/AGENTS.md) 拥有指令事务、配置快照、参数配置界面、复连和语言选择。
 - [`locales/`](locales/AGENTS.md) 提供 NSH 的中英文界面字典。
 - [`ext/`](ext/AGENTS.md) 拥有 BLE 与串口扫描、传输和后台事件。
 - [`scripts/`](scripts/AGENTS.md) 构建、签名并启动 macOS 开发宿主。

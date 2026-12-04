@@ -1,12 +1,12 @@
 /**
- * [INPUT]: NSH Base 的 Button、Input，主题词元及共享动效。
- * [OUTPUT]: 桌面按钮、等宽输入框和共享控件几何。
- * [POS]: ui 的控件基线。调用方传入状态、文案和动作。
+ * [INPUT]: NSH Base 的 Button、Input、RadioGroup 与 Radio，主题词元及共享动效。
+ * [OUTPUT]: 桌面按钮、文本与指令输入框、滑块分段控件及共享控件几何。
+ * [POS]: ui 的核心控件层。业务表单和顶栏只通过此层使用基础控件。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
-import { reduceMotion, Text, token } from "nsh";
-import { Button as BaseButton, Input as BaseInput } from "nsh/base";
+import { createAnimatedValue, effect, reduceMotion, signal, Text, token, View, type ViewRef } from "nsh";
+import { Button as BaseButton, Input as BaseInput, Radio, RadioGroup } from "nsh/base";
 import { motion, transition } from "./motion";
 
 export const controlFrame = "min-h-9 rounded-(--radius) px-3";
@@ -48,7 +48,49 @@ export function Button(props: ButtonProps) {
   );
 }
 
-type InputProps = {
+type TextFieldProps = {
+  label: string;
+  placeholder: string;
+  value: string;
+  disabled?: boolean;
+  invalid?: boolean;
+  mono?: boolean;
+  returnKeyType?: "done" | "send";
+  accessibilityDescribedBy?: ViewRef | null;
+  onChange: (value: string) => void;
+  onSubmit?: (value: string) => void;
+  testID?: string;
+};
+
+export function TextField(props: TextFieldProps) {
+  return (
+    <BaseInput
+      class={`${controlFrame} ${focusRing} min-w-0 flex-1 border bg-card py-1 text-sm text-foreground hover:bg-accent disabled:opacity-45`}
+      classList={{
+        "font-mono": props.mono !== false,
+        "border-input": !props.invalid,
+        "border-destructive": !!props.invalid,
+      }}
+      style={{ ...transition(), placeholderColor: token("muted-foreground") }}
+      accessibilityLabel={props.label}
+      accessibilityDescribedBy={props.accessibilityDescribedBy}
+      accessibilityState={{ invalid: props.invalid }}
+      value={props.value}
+      placeholder={props.placeholder}
+      disabled={props.disabled}
+      testID={props.testID}
+      autoCapitalize="none"
+      autoCorrect={false}
+      autoComplete="off"
+      returnKeyType={props.returnKeyType ?? "done"}
+      submitBehavior={props.onSubmit ? "submit" : "blurAndSubmit"}
+      onChange={({ value }) => props.onChange(value)}
+      onSubmit={props.onSubmit ? ({ text }) => props.onSubmit?.(text) : undefined}
+    />
+  );
+}
+
+type CommandInputProps = {
   label: string;
   placeholder: string;
   value: string;
@@ -58,24 +100,111 @@ type InputProps = {
   testID?: string;
 };
 
-export function CommandInput(props: InputProps) {
+export function CommandInput(props: CommandInputProps) {
   return (
-    <BaseInput
-      class={`${controlFrame} ${focusRing} min-w-0 flex-1 border bg-card py-1 font-mono text-sm text-foreground hover:bg-accent`}
-      classList={{ "border-input": !props.invalid, "border-destructive": !!props.invalid }}
-      style={{ ...transition(), placeholderColor: token("muted-foreground") }}
-      accessibilityLabel={props.label}
-      accessibilityState={{ invalid: props.invalid }}
-      value={props.value}
+    <TextField
+      label={props.label}
       placeholder={props.placeholder}
-      testID={props.testID}
-      autoCapitalize="none"
-      autoCorrect={false}
-      autoComplete="off"
+      value={props.value}
+      invalid={props.invalid}
+      mono
       returnKeyType="send"
-      submitBehavior="submit"
-      onChange={({ value }) => props.onChange(value)}
-      onSubmit={({ text }) => props.onSubmit(text)}
+      onChange={props.onChange}
+      onSubmit={props.onSubmit}
+      testID={props.testID}
     />
+  );
+}
+
+export type SegmentOption<T extends string> = {
+  value: T;
+  label: string;
+  testID?: string;
+};
+
+type SegmentedControlProps<T extends string> = {
+  options: readonly SegmentOption<T>[];
+  value: T | null;
+  disabled?: boolean;
+  label: string;
+  accessibilityDescribedBy?: ViewRef | null;
+  onChange: (value: T) => void;
+  testID?: string;
+};
+
+const TRACK_INSET = 4;
+
+export function SegmentedControl<T extends string>(props: SegmentedControlProps<T>) {
+  const trackWidth = signal(0);
+  const thumbX = createAnimatedValue(0);
+  let settled = false;
+
+  const selectedIndex = () => props.options.findIndex((option) => option.value === props.value);
+  const segmentWidth = () => {
+    const count = props.options.length;
+    const inner = trackWidth() - TRACK_INSET * 2;
+    return count > 0 && inner > 0 ? inner / count : 0;
+  };
+
+  effect(() => {
+    const index = selectedIndex();
+    const width = segmentWidth();
+    if (index < 0 || width <= 0) {
+      settled = false;
+      return;
+    }
+    const target = index * width;
+    if (!settled || reduceMotion()) {
+      thumbX.set(target);
+      settled = true;
+    } else {
+      void thumbX.timing(target, { duration: motion.segment, easing: motion.segmentEase });
+    }
+  });
+
+  return (
+    <RadioGroup
+      axis="horizontal"
+      accessibilityLabel={props.label}
+      accessibilityDescribedBy={props.accessibilityDescribedBy}
+      testID={props.testID}
+      class="relative min-h-9 min-w-0 flex-1 flex-row items-stretch rounded-(--radius) bg-track p-1"
+      classList={{ "opacity-45": !!props.disabled }}
+      onLayout={({ bounds }) => trackWidth.set(bounds.size.width)}
+    >
+      <If when={selectedIndex() >= 0 && segmentWidth() > 0}>
+        <View
+          accessibilityElementsHidden
+          class="absolute top-1 bottom-1 left-1 rounded-(--radius-inner) bg-card"
+          style={{
+            pointerEvents: "none",
+            width: segmentWidth(),
+            transform: [{ translateX: thumbX }],
+          }}
+        />
+      </If>
+      <Each of={props.options} key={(option) => option.value}>
+        {(option) => (
+          <Radio
+            checked={props.value === option().value}
+            disabled={props.disabled}
+            testID={option().testID}
+            class={`${focusRing} group min-w-0 flex-1 items-center justify-center rounded-(--radius-inner) px-2 py-1 hover:bg-accent/50 active:bg-accent-pressed/60 checked:hover:bg-transparent checked:active:bg-transparent`}
+            style={transition()}
+            onChange={({ checked }) => {
+              if (checked && !props.disabled) props.onChange(option().value);
+            }}
+          >
+            <Text
+              class={`line-clamp-1 text-sm ${
+                props.value === option().value ? "font-medium text-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {option().label}
+            </Text>
+          </Radio>
+        )}
+      </Each>
+    </RadioGroup>
   );
 }

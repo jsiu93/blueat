@@ -1,7 +1,7 @@
 /**
- * [INPUT]: DESIGN.md 的桌面动效规范和 NSH 动效类型。
- * [OUTPUT]: 控件过渡、浮层进退及新状态动效。
- * [POS]: ui 的动效词元。控件和状态反馈共用时序。
+ * [INPUT]: DESIGN.md 的桌面动效清单和 NSH 动效类型。
+ * [OUTPUT]: 控件过渡、分段滑块、浮层进退及状态进入的动效词元。
+ * [POS]: ui 的动效词元。控件和状态反馈共用同一套时序。
  * [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
  */
 
@@ -9,6 +9,7 @@ import { reduceMotion, type MotionSpec } from "nsh";
 
 export const motion = {
   feedback: 120,
+  segment: 200,
   popupEnter: 180,
   popupExit: 120,
   distance: 4,
@@ -16,6 +17,7 @@ export const motion = {
   popupScale: 0.97,
   ease: "ease-out",
   keyframeEase: "easeOut",
+  segmentEase: "easeInOut",
 } as const;
 
 export function transition(duration: number = motion.feedback) {

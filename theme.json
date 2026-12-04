@@ -4,6 +4,7 @@
       "font-sans": "Geist, sans-serif",
       "font-mono": "Geist Mono, monospace",
       "radius": "0.5rem",
+      "radius-inner": "0.25rem",
       "radius-panel": "0.75rem",
       "radius-popover": "0.75rem"
     },
@@ -23,6 +24,7 @@
       "primary-active": "#2D4960",
       "accent": "#EBEBEB",
       "accent-pressed": "#DFDFDF",
+      "track": "#E4E4E4",
       "destructive": "#181818",
       "connected": "#3F6281",
       "connecting": "#858585"
@@ -43,6 +45,7 @@
       "primary-active": "#8AA9C7",
       "accent": "#373737",
       "accent-pressed": "#454545",
+      "track": "#171717",
       "destructive": "#F2F2F2",
       "connected": "#A2BED7",
       "connecting": "#9D9D9D"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # [INPUT]: 依赖 assets/icon-source.png（imagegen 生成的 B 版 1254 像素母版）；依赖 numpy、pillow
-# [OUTPUT]: 写出 assets/icon-macos.png、assets/icon-windows.png 与 .handoff/icon-preview.png
+# [OUTPUT]: 写出 assets/icon-macos.png、assets/icon-windows.png 与 .nsh/icon-preview.png 尺寸预览
 # [POS]: scripts 的图标构建器。nsh.json 的 icon 引用它的两张产物，NSH 打包时再转 icns 与 ico。
 #        macOS 版用 n=5 超椭圆，主体 824 像素居中并带阴影；Windows 版主体 960 像素，加粗线条以适配 16～64 像素。
 # [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
@@ -306,7 +306,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=root / "assets" / "icon-source.png")
     parser.add_argument("--output-dir", type=Path, default=root / "assets")
-    parser.add_argument("--preview", type=Path, default=root / ".handoff" / "icon-preview.png")
+    parser.add_argument("--preview", type=Path, default=root / ".nsh" / "icon-preview.png")
     args = parser.parse_args()
     with Image.open(args.source) as image:
         if image.size != REFERENCE_SIZE:
@@ -320,6 +320,7 @@ def main():
         "icon-windows.png": verify(windows, WINDOWS_BODY, has_shadow=False),
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    args.preview.parent.mkdir(parents=True, exist_ok=True)
     macos.save(args.output_dir / "icon-macos.png")
     windows.save(args.output_dir / "icon-windows.png")
     preview_sheet((("macOS", macos), ("Windows 11", windows))).save(

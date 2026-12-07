@@ -18,6 +18,6 @@ NSH 0.8.0 + TSX + NSH Tailwind + Rust 1.97.0 + btleplug 0.13.5 + serialport 4.10
 - `rust-toolchain.toml` 固定满足 NSH 最低要求的 Rust 版本。
 - `theme.json` 定义明暗主题词元。`DESIGN.md` 定义控件、布局和动效。
 - `tsconfig.json` 继承 NSH 生成的配置。`.nsh/types/` 含 nshm 和翻译声明。
-- `README.md` 记录安装、开发入口、真机测试和贡献约定。
+- `README.md` 记录功能、安装、真机测试、开发入口和贡献约定。
 - `LICENSE` 以 MIT 授权项目代码。`assets/` 的第三方资源另附授权。
 - `.gitignore` 排除构建产物和本地开发记录 `.handoff/`、`docs/`。

@@ -8,14 +8,14 @@ NSH 0.8.0 + TSX + NSH Tailwind + Rust 1.97.0 + btleplug 0.13.5 + serialport 4.10
 - [`src/`](src/AGENTS.md) 拥有指令事务、配置快照、参数配置界面、复连和语言选择。
 - [`locales/`](locales/AGENTS.md) 提供 NSH 的中英文界面字典。
 - [`ext/`](ext/AGENTS.md) 拥有 BLE 与串口扫描、传输和后台事件。
-- [`scripts/`](scripts/AGENTS.md) 构建、签名并启动 macOS 开发宿主。
+- [`scripts/`](scripts/AGENTS.md) 构建、签名并启动 macOS 开发宿主，生成应用图标。
 - [`.handoff/`](.handoff/AGENTS.md) 保存工单、说明书和验收证据。
-- [`assets/`](assets/AGENTS.md) 保存本地字体、图标及授权信息。
+- [`assets/`](assets/AGENTS.md) 保存本地字体、界面图标、应用图标及授权信息。
 - [`docs/`](docs/AGENTS.md) 收录开发中复现的上游问题。
 
 ## 配置
 
-- `nsh.json` 声明桌面身份、主题、macOS 蓝牙用途及本地 nshm。
+- `nsh.json` 声明桌面身份、按平台的应用图标、主题、macOS 蓝牙用途及本地 nshm。
 - `nsh.lock` 固定本地 nshm 的模块名和路径。
 - `rust-toolchain.toml` 固定满足 NSH 最低要求的 Rust 版本。
 - `theme.json` 定义明暗主题词元。`DESIGN.md` 定义控件、布局和动效。

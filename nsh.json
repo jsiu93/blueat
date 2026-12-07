@@ -3,6 +3,10 @@
   "id": "com.example.blueat",
   "version": "1.0.0",
   "build": 1,
+  "icon": {
+    "macos": "assets/icon-macos.png",
+    "windows": "assets/icon-windows.png"
+  },
   "theme": "theme.json",
   "appearance": "system",
   "locales": ["en", "zh-Hans"],

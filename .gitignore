@@ -1,5 +1,5 @@
 .nsh/
 target/
 
-# 交接截图只作本地取证
-.handoff/*.png
+# 交接档案只作本地取证，不进入仓库
+.handoff/

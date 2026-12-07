@@ -13,7 +13,7 @@ export const RESET_COMMAND = "AT+RESET";
 
 // BLE 真机探针收到 +LADDR=，单独 AT 收到 0 条通知。
 // 有线串口按 §4.2 先等 +OK。串口超时后改发已在 BLE 验证的查询。
-// 证据见 .handoff/probe-ble-report.md，SPP 路径仍需可用链路验证。
+// SPP 路径仍需可用链路验证。
 export const TRANSPORT_PROBES = {
   ble: { handshake: [ADDRESS_COMMAND, ADDRESS_COMMAND], test: ADDRESS_COMMAND },
   serial: { handshake: [TEST_COMMAND, ADDRESS_COMMAND], test: TEST_COMMAND },

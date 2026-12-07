@@ -51,4 +51,26 @@ nsh test App.tsx --attach < steps.js
 scripts/dev-macos.sh test App.tsx < steps.js
 ~~~
 
-验收报告记录会话接口、波特率复原证据和 NSH 0.8.0 迁移结果。 [Phase 2A 报告](.handoff/phase2a-report.md) · [NSH 0.8.0 升级报告](.handoff/upgrade-nsh-080-report.md) · [上游问题记录](docs/upstream-notes.md)
+开发中复现的上游问题记录在 [docs/upstream-notes.md](docs/upstream-notes.md)。
+
+## 发布
+
+1. 按 semver 提高 `nsh.json` 的 `version`，`build` 加 1。
+2. 打包两个平台，并把 `.app` 压成 zip。
+   ~~~sh
+   nsh package --target macos
+   ditto -c -k --keepParent .nsh/out/BlueAT.app BlueAT-<版本>-macos.zip
+   # Windows 环境
+   nsh package --target windows
+   ~~~
+3. 打 tag `v<版本>` 并推送，然后用 `gh release create v<版本> <zip 文件>` 上传。
+
+macOS 包使用临时签名。其他 Mac 首次打开时右键选择「打开」。Windows 包没有签名，SmartScreen 会提示。
+
+## 贡献
+
+每个目录的 `AGENTS.md` 说明目录职责和成员文件。每个源文件头部用 `[INPUT]`、`[OUTPUT]`、`[POS]` 说明依赖、导出和定位。修改代码后，同步更新文件头部和所在目录的 `AGENTS.md`。新增目录时，为它创建 `AGENTS.md`。
+
+## 许可
+
+[MIT](LICENSE)。`assets/` 中的 Geist 字体和 Reicon 图标遵循各自的授权文件。

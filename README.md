@@ -2,6 +2,10 @@
 
 BlueAT 是水木行 BT578 V3 的桌面调试工具。通过 BLE 或串口发送 AT 指令并查看收发字节。
 
+## 安装
+
+从 [Releases](https://github.com/jsiu93/blueat/releases) 下载对应平台的 zip。macOS 包使用临时签名，首次打开时右键选择「打开」。Windows 包没有签名，SmartScreen 提示时选择「仍要运行」。
+
 ## 启动
 
 需要 NSH 0.8.0 与 Rust 1.97.0。rustup 读取 `rust-toolchain.toml` 安装项目指定的工具链。macOS 构建需要 Xcode 命令行工具。
@@ -52,20 +56,6 @@ scripts/dev-macos.sh test App.tsx < steps.js
 ~~~
 
 开发中复现的上游问题记录在 [docs/upstream-notes.md](docs/upstream-notes.md)。
-
-## 发布
-
-1. 按 semver 提高 `nsh.json` 的 `version`，`build` 加 1。
-2. 打包两个平台，并把 `.app` 压成 zip。
-   ~~~sh
-   nsh package --target macos
-   ditto -c -k --keepParent .nsh/out/BlueAT.app BlueAT-<版本>-macos.zip
-   # Windows 环境
-   nsh package --target windows
-   ~~~
-3. 打 tag `v<版本>` 并推送，然后用 `gh release create v<版本> <zip 文件>` 上传。
-
-macOS 包使用临时签名。其他 Mac 首次打开时右键选择「打开」。Windows 包没有签名，SmartScreen 会提示。
 
 ## 贡献
 

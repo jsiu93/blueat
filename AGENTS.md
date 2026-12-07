@@ -20,4 +20,4 @@ NSH 0.8.0 + TSX + NSH Tailwind + Rust 1.97.0 + btleplug 0.13.5 + serialport 4.10
 - `tsconfig.json` 继承 NSH 生成的配置。`.nsh/types/` 含 nshm 和翻译声明。
 - `README.md` 记录安装、开发入口、真机测试和贡献约定。
 - `LICENSE` 以 MIT 授权项目代码。`assets/` 的第三方资源另附授权。
-- `.gitignore` 排除构建产物、本地交接档案 `.handoff/` 和上游问题记录 `docs/`。
+- `.gitignore` 排除构建产物和本地开发记录 `.handoff/`、`docs/`。

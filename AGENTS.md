@@ -10,7 +10,6 @@ NSH 0.8.0 + TSX + NSH Tailwind + Rust 1.97.0 + btleplug 0.13.5 + serialport 4.10
 - [`ext/`](ext/AGENTS.md) 拥有 BLE 与串口扫描、传输和后台事件。
 - [`scripts/`](scripts/AGENTS.md) 构建、签名并启动 macOS 开发宿主，生成应用图标。
 - [`assets/`](assets/AGENTS.md) 保存本地字体、界面图标、应用图标及授权信息。
-- [`docs/`](docs/AGENTS.md) 收录开发中复现的上游问题。
 
 ## 配置
 
@@ -21,4 +20,4 @@ NSH 0.8.0 + TSX + NSH Tailwind + Rust 1.97.0 + btleplug 0.13.5 + serialport 4.10
 - `tsconfig.json` 继承 NSH 生成的配置。`.nsh/types/` 含 nshm 和翻译声明。
 - `README.md` 记录安装、开发入口、真机测试和贡献约定。
 - `LICENSE` 以 MIT 授权项目代码。`assets/` 的第三方资源另附授权。
-- `.gitignore` 排除构建产物和本地交接档案 `.handoff/`。
+- `.gitignore` 排除构建产物、本地交接档案 `.handoff/` 和上游问题记录 `docs/`。

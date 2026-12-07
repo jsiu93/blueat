@@ -55,8 +55,6 @@ nsh test App.tsx --attach < steps.js
 scripts/dev-macos.sh test App.tsx < steps.js
 ~~~
 
-开发中复现的上游问题记录在 [docs/upstream-notes.md](docs/upstream-notes.md)。
-
 ## 贡献
 
 每个目录的 `AGENTS.md` 说明目录职责和成员文件。每个源文件头部用 `[INPUT]`、`[OUTPUT]`、`[POS]` 说明依赖、导出和定位。修改代码后，同步更新文件头部和所在目录的 `AGENTS.md`。新增目录时，为它创建 `AGENTS.md`。
